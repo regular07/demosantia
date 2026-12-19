@@ -61,3 +61,19 @@ jobs:
             2??) echo "OK — veritabanina gercek bir okuma yapildi"; exit 0 ;;
             *) echo "HATA — beklenen 2xx degil, proje uyanik/erisilebilir olmayabilir"; exit 1 ;;
           esac
+
+  # 2026-12-20: GitHub, repoda 60 gun hareket olmayinca zamanlanmis isleri
+  # kapatir (29.11'de bu is boyle kapandi, Supabase de 23.11'de durdu).
+  # Bu is her calismada akisi API ile yeniden "etkin" yapar; boylece 60 gunluk
+  # sayac sifirlanir ve is bir daha kendiliginden kapanmaz.
+  kendini-acik-tut:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Workflow'u yeniden etkinlestir (60 gun sayacini sifirla)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
+          echo "OK — keepalive akisi etkin tutuldu"
